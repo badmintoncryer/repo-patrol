@@ -4,6 +4,8 @@
 
 ### AgentScheduler <a name="AgentScheduler" id="repo-patrol.AgentScheduler"></a>
 
+- *Implements:* constructs.IConstruct, constructs.IDependable
+
 Agent Scheduler construct.
 
 Provides a Dispatcher Lambda and a Scheduler IAM Role.
@@ -170,6 +172,8 @@ public readonly schedulerRole: Role;
 
 
 ### RepoPatrol <a name="RepoPatrol" id="repo-patrol.RepoPatrol"></a>
+
+- *Implements:* constructs.IConstruct, constructs.IDependable
 
 #### Initializers <a name="Initializers" id="repo-patrol.RepoPatrol.Initializer"></a>
 
@@ -361,6 +365,8 @@ public readonly frontend: ReportFrontend;
 
 ### RepoRegistry <a name="RepoRegistry" id="repo-patrol.RepoRegistry"></a>
 
+- *Implements:* constructs.IConstruct, constructs.IDependable
+
 #### Initializers <a name="Initializers" id="repo-patrol.RepoRegistry.Initializer"></a>
 
 ```typescript
@@ -540,6 +546,8 @@ public readonly reposTable: Table;
 
 ### ReportFrontend <a name="ReportFrontend" id="repo-patrol.ReportFrontend"></a>
 
+- *Implements:* constructs.IConstruct, constructs.IDependable
+
 #### Initializers <a name="Initializers" id="repo-patrol.ReportFrontend.Initializer"></a>
 
 ```typescript
@@ -707,6 +715,8 @@ public readonly userPoolClient: UserPoolClient;
 
 
 ### StrandsAgentRuntime <a name="StrandsAgentRuntime" id="repo-patrol.StrandsAgentRuntime"></a>
+
+- *Implements:* constructs.IConstruct, constructs.IDependable
 
 #### Initializers <a name="Initializers" id="repo-patrol.StrandsAgentRuntime.Initializer"></a>
 

@@ -1,4 +1,4 @@
-import { awscdk, javascript } from 'projen';
+import { awscdk, github, javascript, TaskShell } from 'projen';
 
 const project = new awscdk.AwsCdkConstructLibrary({
   name: 'repo-patrol',
@@ -9,10 +9,11 @@ const project = new awscdk.AwsCdkConstructLibrary({
   cdkVersion: '2.233.0',
   constructsVersion: '10.5.0',
   defaultReleaseBranch: 'main',
+  workflowNodeVersion: '26',
   projenrcTs: true,
   packageManager: javascript.NodePackageManager.PNPM,
   pnpmVersion: '9.15.9',
-  jsiiVersion: '~5.9.0',
+  jsiiVersion: '~6.0.0',
 
   keywords: ['awscdk', 'aws-cdk', 'aws', 'bedrock', 'ai', 'github', 'patrol', 'automation'],
   stability: 'experimental',
@@ -39,14 +40,18 @@ const project = new awscdk.AwsCdkConstructLibrary({
     'esbuild',
   ],
 
-  tsconfigDevFile: 'tsconfig.dev.json',
   tsconfigDev: {
     compilerOptions: {
       skipLibCheck: true,
+      // src/index.ts re-exports interfaces without `export type`
+      isolatedModules: false,
     },
   },
   sampleCode: false,
   githubOptions: {
+    pullRequestLintOptions: {
+      trigger: github.PullRequestLintTrigger.PULL_REQUEST,
+    },
     mergify: false,
   },
 
@@ -71,13 +76,15 @@ const project = new awscdk.AwsCdkConstructLibrary({
   ],
 });
 
-// Exclude snapshot assets from tsconfig.dev.json and ESLint
+// Exclude snapshot assets from the test tsconfig and ESLint
 project.tsconfigDev.addExclude('test/*.snapshot/**/*');
+// the test tsconfig lives in test/, so its paths are relative to that folder
+project.tsconfigDev.addExclude('*.snapshot/**/*');
 project.eslint?.addIgnorePattern('test/*.snapshot/**/*');
 
 // Integration tests with integ-runner
 project.projectBuild.testTask.exec(
-  'pnpm tsc -p tsconfig.dev.json && pnpm integ-runner',
+  'pnpm tsc -p test/tsconfig.json --noEmit false --outDir . && pnpm integ-runner',
 );
 
 // Include Docker assets and handler .ts sources in npm package
@@ -91,6 +98,7 @@ project.addPackageIgnore('/webapp/node_modules/');
 // Copy handler .ts files to lib/ so NodejsFunction can find them at CDK synth time
 project.postCompileTask.exec(
   'find src -name "*.ts" -path "*/handlers/*" | while read f; do dest="lib/${f#src/}"; mkdir -p "$(dirname "$dest")"; cp "$f" "$dest"; done',
+  { shell: TaskShell.bash() },
 );
 
 // Allow handler files to import from devDependencies (they're bundled by esbuild at deploy time)
